@@ -9,6 +9,7 @@ export function Balance({ left, right, tilt, revealed }: { left: string; right: 
   const off = (dx: number) => `translate(${dx * (Math.cos(rad) - 1)}px, ${dx * Math.sin(rad)}px)`;
   const tr = 'transform 0.8s cubic-bezier(.5,1.8,.5,1)';
   const fs = (t: string) => (t.length > 7 ? 16 : t.length > 5 ? 18 : 22);
+  const lw = (t: string) => Math.min(96, Math.max(40, t.length * fs(t) * 0.62 + 16));
   return (
     <svg viewBox="0 0 320 200" className="balance" style={{ width: '100%', maxWidth: 380 }}>
       <rect x="150" y="70" width="20" height="100" rx="6" fill="#C9A45C" stroke="#8a6d33" strokeWidth="3" />
@@ -18,7 +19,8 @@ export function Balance({ left, right, tilt, revealed }: { left: string; right: 
         <line x1="50" y1="70" x2="22" y2="112" stroke="#555" strokeWidth="2" />
         <line x1="50" y1="70" x2="78" y2="112" stroke="#555" strokeWidth="2" />
         <path d="M2 112 Q50 142 98 112 Z" fill="#7FC8F8" stroke="#3b7fb0" strokeWidth="3" />
-        <text x="50" y="104" textAnchor="middle" className="balance-txt" style={{ fontSize: fs(left) }}>
+        <rect x={50 - lw(left) / 2} y="80" width={lw(left)} height="32" rx="9" fill="#fff" stroke="#3b7fb0" strokeWidth="2.5" />
+        <text x="50" y="103" textAnchor="middle" className="balance-txt" style={{ fontSize: fs(left) }}>
           {left}
         </text>
       </g>
@@ -26,7 +28,8 @@ export function Balance({ left, right, tilt, revealed }: { left: string; right: 
         <line x1="270" y1="70" x2="242" y2="112" stroke="#555" strokeWidth="2" />
         <line x1="270" y1="70" x2="298" y2="112" stroke="#555" strokeWidth="2" />
         <path d="M222 112 Q270 142 318 112 Z" fill="#FFB3C7" stroke="#c2577a" strokeWidth="3" />
-        <text x="270" y="104" textAnchor="middle" className="balance-txt" style={{ fontSize: fs(right) }}>
+        <rect x={270 - lw(right) / 2} y="80" width={lw(right)} height="32" rx="9" fill="#fff" stroke="#c2577a" strokeWidth="2.5" />
+        <text x="270" y="103" textAnchor="middle" className="balance-txt" style={{ fontSize: fs(right) }}>
           {right}
         </text>
       </g>

@@ -44,7 +44,7 @@ export default function Garden() {
           <button key={who} className={`feed-btn ${eating === who ? 'eating' : ''}`} onClick={() => feed(who)}>
             <Turtle who={who} mood={eating === who ? 'eat' : 'happy'} size={who === 'zitoune' ? 80 : 64} />
             <span>
-              Nourrir {who === 'zitoune' ? 'Zitoune' : 'Kiki'} <b style={{ whiteSpace: 'nowrap' }}>2&nbsp;🍓</b>
+              Nourrir {who === 'zitoune' ? 'Zitoune' : 'Kiki'} <b style={{ display: 'block', whiteSpace: 'nowrap' }}>2&nbsp;🍓</b>
             </span>
             <small>❤️ {hearts[who]}</small>
             {eating === who && <span className="hearts-fly">❤️</span>}

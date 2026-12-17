@@ -3,6 +3,8 @@
 Application d'apprentissage pour enfants de **CP / CE1** (6–8 ans), en **français et en arabe**, avec deux tortues pour compagnes.
 Elle s'installe sur un téléphone Android comme une vraie application (PWA) et fonctionne ensuite **hors ligne**.
 
+![Aperçu de l'application](docs/apercu.jpg)
+
 ## Ce qu'il y a dedans
 
 **Maths (en français, en arabe ou les deux)**, avec l'approche « concret → imagé → abstrait » des méthodes de Singapour :
