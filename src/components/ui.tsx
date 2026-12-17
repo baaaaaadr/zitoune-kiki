@@ -3,6 +3,8 @@ import type { Choice, Lang } from '../engine/types';
 import { speak } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { ui, nb } from '../lib/i18n';
+import { Emo, tx } from './Emo';
+import { IconSpeaker } from './Icons';
 
 export function SpeakButton({ text, lang, small }: { text: string; lang: Lang; small?: boolean }) {
   return (
@@ -14,8 +16,18 @@ export function SpeakButton({ text, lang, small }: { text: string; lang: Lang; s
         speak(text, lang);
       }}
     >
-      🔊
+      <IconSpeaker size={small ? 24 : 28} />
     </button>
+  );
+}
+
+export function BerryChip({ n, big, plus }: { n: number | string; big?: boolean; plus?: boolean }) {
+  return (
+    <span className={`berry-chip ${big ? 'big' : ''}`}>
+      <Emo e="🍓" />
+      {plus ? '+' : ''}
+      {n}
+    </span>
   );
 }
 
@@ -53,7 +65,7 @@ export function ChoiceGrid({
               onPick(c.value);
             }}
           >
-            {nb(c.label)}
+            {tx(nb(c.label))}
           </button>
         );
       })}
@@ -148,7 +160,7 @@ export function Confetti({ fire }: { fire: number }) {
 export function Bubble({ children, side = 'left', lang }: { children: ReactNode; side?: 'left' | 'right'; lang?: Lang }) {
   return (
     <div className={`bubble bubble-${side} ${lang === 'ar' ? 'ar' : ''}`} dir={lang === 'ar' ? 'rtl' : undefined}>
-      {children}
+      {tx(children)}
     </div>
   );
 }
@@ -175,7 +187,7 @@ export function TopBar({ onBack, title, right, lang }: { onBack?: () => void; ti
       ) : (
         <span style={{ width: 44 }} />
       )}
-      <div className={`topbar-title ${lang === 'ar' ? 'ar' : ''}`}>{title}</div>
+      <div className={`topbar-title ${lang === 'ar' ? 'ar-ui' : ''}`}>{tx(title)}</div>
       <div className="topbar-right">{right}</div>
     </div>
   );

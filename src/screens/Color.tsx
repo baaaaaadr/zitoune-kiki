@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useState } from 'react';
 import { PAGES } from '../data/coloring';
 import { useStore } from '../store';
@@ -21,7 +22,7 @@ export default function Color({ page }: { page: string }) {
         title={p.title}
         right={
           <button className="icon-btn" onClick={() => clear(page)} aria-label="Effacer">
-            🧽
+            <Emo e="🧽" size={28} />
           </button>
         }
       />

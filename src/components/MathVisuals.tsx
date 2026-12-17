@@ -1,4 +1,5 @@
 import type { Lang } from '../engine/types';
+import { tx } from './Emo';
 
 /* ---------- Balance (compare) ---------- */
 export function Balance({ left, right, tilt, revealed }: { left: string; right: string; tilt: -1 | 0 | 1; revealed: boolean }) {
@@ -320,7 +321,7 @@ export function Groups({ groups, each, emoji, array }: { groups: number; each: n
     return (
       <div className="array-grid" style={{ gridTemplateColumns: `repeat(${each}, 1fr)` }}>
         {Array.from({ length: groups * each }, (_, i) => (
-          <span key={i}>{emoji}</span>
+          <span key={i}>{tx(emoji)}</span>
         ))}
       </div>
     );
@@ -330,7 +331,7 @@ export function Groups({ groups, each, emoji, array }: { groups: number; each: n
       {Array.from({ length: groups }, (_, g) => (
         <div key={g} className="group-plate">
           {Array.from({ length: each }, (_, i) => (
-            <span key={i}>{emoji}</span>
+            <span key={i}>{tx(emoji)}</span>
           ))}
         </div>
       ))}

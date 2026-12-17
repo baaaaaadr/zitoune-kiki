@@ -5,11 +5,14 @@ import { useNav } from '../nav';
 import { TopBar } from '../components/ui';
 import Turtle from '../components/Turtle';
 import { sfx } from '../lib/sfx';
+import { Emo } from '../components/Emo';
+import TabBar from '../components/TabBar';
+import { IconABC, IconArabic, IconLab, IconMaths, IconSchool } from '../components/Icons';
 
-const SECTIONS: { subject: Subject; title: string; ar?: boolean }[] = [
-  { subject: 'math', title: '🔢 Maths' },
-  { subject: 'fr', title: '📘 Français' },
-  { subject: 'ar', title: '📗 العربية', ar: true },
+const SECTIONS: { subject: Subject; title: string; ar?: boolean; Icon: typeof IconMaths }[] = [
+  { subject: 'math', title: 'Maths', Icon: IconMaths },
+  { subject: 'fr', title: 'Français', Icon: IconABC },
+  { subject: 'ar', title: 'العربية', ar: true, Icon: IconArabic },
 ];
 
 export default function Lessons({ subject }: { subject?: Subject }) {
@@ -20,8 +23,16 @@ export default function Lessons({ subject }: { subject?: Subject }) {
   const total = LESSONS.length;
   const nDone = LESSONS.filter((l) => seen[l.id]).length;
   return (
-    <div className="screen lessons">
-      <TopBar onBack={nav.back} title="📖 L’école des tortues" />
+    <div className="screen lessons has-tabbar">
+      <TopBar
+        onBack={nav.back}
+        title={
+          <span className="title-with-icon">
+            <IconSchool size={32} />
+            L’école des tortues
+          </span>
+        }
+      />
       <div className="card lessons-hero">
         <Turtle who="zitoune" mood="happy" size={86} />
         <div>
@@ -36,7 +47,10 @@ export default function Lessons({ subject }: { subject?: Subject }) {
         if (!list.length) return null;
         return (
           <section key={sec.subject}>
-            <h3 className={`section-title ${sec.ar ? 'ar' : ''}`}>{sec.title}</h3>
+            <h3 className="section-title with-icon">
+              <sec.Icon size={34} />
+              <span className={sec.ar ? 'ar-ui' : ''}>{sec.title}</span>
+            </h3>
             <div className="lesson-grid">
               {list.map((l) => {
                 const ar = l.subject === 'ar' || (l.bilingual && mathLang === 'ar');
@@ -49,15 +63,19 @@ export default function Lessons({ subject }: { subject?: Subject }) {
                       nav.go({ name: 'lesson', id: l.id });
                     }}
                   >
-                    <span className="lc-icon">{l.icon}</span>
-                    <span className={`lc-title ${ar ? 'ar' : ''}`}>{ar ? l.title.ar : l.title.fr}</span>
-                    {seen[l.id] ? <span className="lc-badge">✓</span> : <span className="lc-badge new">NEW</span>}
+                    <span className="lc-icon">
+                      <Emo e={l.icon} />
+                    </span>
+                    <span className={`lc-title ${ar ? 'ar-ui' : ''}`}>{ar ? l.title.ar : l.title.fr}</span>
+                    {seen[l.id] ? <span className="lc-badge">✓</span> : <span className="lc-badge new">Nouveau</span>}
                   </button>
                 );
               })}
               {sec.subject === 'math' && (
                 <button className="lesson-card lab" onClick={() => nav.go({ name: 'lab' })}>
-                  <span className="lc-icon">🧪</span>
+                  <span className="lc-icon">
+                    <IconLab size={40} />
+                  </span>
                   <span className="lc-title">Labo 3D libre</span>
                 </button>
               )}
@@ -65,6 +83,7 @@ export default function Lessons({ subject }: { subject?: Subject }) {
           </section>
         );
       })}
+      <TabBar />
     </div>
   );
 }

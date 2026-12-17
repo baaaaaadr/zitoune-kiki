@@ -1,5 +1,6 @@
 /* Leçons de français : lire et comprendre, nature des mots, conjugaison, homophones,
    accords, vocabulaire, orthographe */
+import { tx } from '../components/Emo';
 import { Fragment, useState, type ReactNode } from 'react';
 import type { Lesson } from './types';
 import { scenes, useTimers, useDemo, useSeq } from './kit';
@@ -143,7 +144,7 @@ const ReadStage = scenes([
         ['Pourquoi ?', '💡', 'une raison'],
       ].map(([q, e, d], i) => (
         <div key={q} className="qw pop-in" style={{ animationDelay: `${i * 0.25}s` }}>
-          <span className="qw-e">{e}</span>
+          <span className="qw-e">{tx(e)}</span>
           <b>{nb(q)}</b>
           <small>{d}</small>
         </div>
@@ -404,7 +405,7 @@ const ConjStage = scenes([
         ['ils / elles', '👥'],
       ].map(([p, e], i) => (
         <div key={p} className="pop-in" style={{ animationDelay: `${i * 0.15}s` }}>
-          <span>{e}</span>
+          <span>{tx(e)}</span>
           <b>{p}</b>
         </div>
       ))}

@@ -1,81 +1,85 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import { useNav } from '../nav';
 import { ensureMission, timeLeftSec } from '../engine/mission';
 import { SKILL_MAP } from '../skills';
 import Turtle, { type Mood } from '../components/Turtle';
-import { Bubble } from '../components/ui';
 import { GARDEN_ITEMS, FACTS } from '../data/garden';
 import { pick } from '../lib/random';
 import { sfx } from '../lib/sfx';
 import { speak } from '../lib/speech';
-import { gx } from '../lib/i18n';
+import { gx, nb } from '../lib/i18n';
+import { Emo, tx } from '../components/Emo';
+import { BerryChip } from '../components/ui';
+import { GardenBackdrop, Fountain } from '../components/GardenArt';
+import TabBar, { startMission } from '../components/TabBar';
+import { IconABC, IconArabic, IconBrush, IconGarden, IconGear, IconLab, IconMaths, IconSchool } from '../components/Icons';
 
-export function GardenScene({ sleeping, compact }: { sleeping?: boolean; compact?: boolean }) {
+export function GardenScene({ sleeping, compact, hero, say }: { sleeping?: boolean; compact?: boolean; hero?: boolean; say?: { fr: string; ar?: string } }) {
   const garden = useStore((s) => s.garden);
   const hearts = useStore((s) => s.hearts);
-  const [bubble, setBubble] = useState<{ who: 'zitoune' | 'kiki'; text: string } | null>(null);
+  const [fact, setFact] = useState<{ who: 'zitoune' | 'kiki'; text: string } | null>(null);
   const [moods, setMoods] = useState<{ zitoune: Mood; kiki: Mood }>({ zitoune: 'happy', kiki: 'happy' });
   useEffect(() => {
-    if (!bubble) return;
-    const t = setTimeout(() => setBubble(null), 6000);
+    if (!fact) return;
+    const t = setTimeout(() => setFact(null), 6000);
     return () => clearTimeout(t);
-  }, [bubble]);
+  }, [fact]);
   const tap = (who: 'zitoune' | 'kiki') => {
     if (sleeping) return;
     sfx.pop();
     const text = pick(FACTS);
-    setBubble({ who, text });
+    setFact({ who, text });
     speak(text, 'fr');
     setMoods((m) => ({ ...m, [who]: 'cheer' }));
     setTimeout(() => setMoods((m) => ({ ...m, [who]: 'happy' })), 1500);
   };
   const scale = (h: number) => 1 + Math.min(h, 100) / 400;
+  // Zitoune est la grande, Kiki la petite (environ 60 % de Zitoune)
+  const zSize = hero ? 164 : compact ? 128 : 136;
+  const kSize = Math.round(zSize * 0.6);
   return (
-    <div className={`garden ${sleeping ? 'night' : ''} ${compact ? 'compact' : ''}`}>
-      <div className="sky-sun">{sleeping ? '🌙' : '☀️'}</div>
-      {sleeping && <div className="stars-bg">✦ ✧ ✦ ✧ ✦</div>}
-      <div className="hill back" />
-      <div className="hill front" />
-      <div className="olive-tree">
-        <svg viewBox="0 0 100 120" width="96">
-          <rect x="44" y="60" width="12" height="55" rx="5" fill="#8a6d3b" />
-          <path d="M50 70 Q30 60 34 44" stroke="#8a6d3b" strokeWidth="6" fill="none" />
-          <ellipse cx="50" cy="40" rx="42" ry="30" fill="#7a9a3a" />
-          <ellipse cx="30" cy="46" rx="22" ry="16" fill="#8fae45" />
-          <ellipse cx="70" cy="34" rx="22" ry="16" fill="#8fae45" />
-          {[
-            [30, 40],
-            [55, 28],
-            [70, 46],
-            [44, 52],
-            [62, 58],
-          ].map(([x, y], i) => (
-            <ellipse key={i} cx={x} cy={y} rx="3.5" ry="5" fill="#3F4A1A" />
-          ))}
-        </svg>
-      </div>
+    <div className={`garden ${sleeping ? 'night' : ''} ${compact ? 'compact' : ''} ${hero ? 'hero' : ''}`}>
+      <GardenBackdrop />
+      {sleeping && (
+        <div className="night-sky">
+          <Emo e="🌙" className="moon" />
+          <span className="stars-bg">✦ ✧ ✦ ✧ ✦</span>
+        </div>
+      )}
       {GARDEN_ITEMS.filter((g) => garden.includes(g.id)).map((g) => (
-        <span key={g.id} className={`deco deco-${g.id}`} style={{ left: `${g.x}%`, top: `${g.y}%`, fontSize: g.size }}>
-          {g.e}
+        <span key={g.id} className={`deco deco-${g.id}`} style={{ left: `${g.x}%`, top: `${g.y}%` }}>
+          {g.id === 'fontaine' ? <Fountain size={g.size * 2} /> : <Emo e={g.e} size={g.size} />}
         </span>
       ))}
       <div className="turtle-walk z" style={{ ['--s' as any]: scale(hearts.zitoune) }}>
-        <Turtle who="zitoune" mood={sleeping ? 'sleep' : moods.zitoune} size={compact ? 110 : 130} onClick={() => tap('zitoune')} />
+        <Turtle who="zitoune" mood={sleeping ? 'sleep' : moods.zitoune} size={zSize} onClick={() => tap('zitoune')} />
       </div>
       <div className="turtle-walk k" style={{ ['--s' as any]: scale(hearts.kiki) }}>
-        <Turtle who="kiki" mood={sleeping ? 'sleep' : moods.kiki} size={compact ? 78 : 92} onClick={() => tap('kiki')} />
+        <Turtle who="kiki" mood={sleeping ? 'sleep' : moods.kiki} size={kSize} onClick={() => tap('kiki')} />
       </div>
-      {bubble && (
-        <div className={`garden-bubble ${bubble.who}`}>
-          <Bubble>{bubble.text}</Bubble>
+      {fact ? (
+        <div className={`scene-bubble ${fact.who}`}>
+          <p>{tx(nb(fact.text))}</p>
         </div>
+      ) : (
+        say && (
+          <div className="scene-bubble">
+            <p>{tx(nb(say.fr))}</p>
+            {say.ar && (
+              <p className="ar-ui" dir="rtl">
+                {say.ar}
+              </p>
+            )}
+          </div>
+        )
       )}
     </div>
   );
 }
 
-const SUBJ_ICON: Record<string, string> = { math: '🔢', fr: '📘', ar: '📗' };
+const STEP_ICON = { math: IconMaths, fr: IconABC, ar: IconArabic } as const;
+const STEP_LABEL = { math: 'Maths', fr: 'Français', ar: 'Arabe' } as const;
 
 export default function Home() {
   const profile = useStore((s) => s.profile);
@@ -92,106 +96,126 @@ export default function Home() {
   const left = useMemo(() => timeLeftSec(), [tick, daily.seconds]);
   const sleeping = left <= 0;
   const nextIdx = daily.mission.findIndex((m) => !m.done);
+  const started = daily.mission.some((m) => m.done);
   const pendingPhoto = photoMissions.filter((m) => !m.done);
   const hour = new Date().getHours();
   const hello = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+  const g = profile.gender;
 
-  const start = () => {
-    sfx.tap();
-    if (nextIdx >= 0) nav.go({ name: 'activity', skill: daily.mission[nextIdx].skill, mission: nextIdx });
-  };
+  const say = sleeping
+    ? { fr: 'Chut… Zitoune et Kiki font dodo. À demain ! 😴' }
+    : nextIdx < 0
+      ? { fr: 'Bravo ! La mission du jour est réussie 🌟', ar: gx(g, 'أَحْسَنْتِ! أَتْمَمْتِ مُهِمَّةَ الْيَوْمِ', 'أَحْسَنْتَ! أَتْمَمْتَ مُهِمَّةَ الْيَوْمِ') }
+      : started
+        ? { fr: 'On continue la mission\u00a0?\u00a0🚀', ar: 'نُتَابِعُ الْمُهِمَّةَ؟' }
+        : { fr: `${gx(g, 'Prête', 'Prêt')} pour la mission du jour\u00a0?\u00a0🚀`, ar: gx(g, 'جَاهِزَةٌ لِمُهِمَّةِ الْيَوْمِ؟', 'جَاهِزٌ لِمُهِمَّةِ الْيَوْمِ؟') };
 
   return (
-    <div className="screen home">
+    <div className="screen home has-tabbar">
       <header className="home-head">
-        <div>
-          <div className="hello">
-            {hello} {profile.name} !
-          </div>
-          <div className="sub">{sleeping ? 'Les tortues font dodo 😴' : daily.missionDone ? 'Mission du jour réussie ✅' : 'Prête pour la mission du jour\u00a0?'.replace('Prête', gx(profile.gender, 'Prête', 'Prêt'))}</div>
-        </div>
+        <h1 className="hello">
+          {hello} {profile.name}&nbsp;! <Emo e="🌸" />
+        </h1>
         <div className="head-right">
-          <span className="berry-chip big">🍓 {berries}</span>
+          <BerryChip n={berries} />
           <ParentButton />
         </div>
       </header>
 
-      <GardenScene sleeping={sleeping} />
+      <GardenScene sleeping={sleeping} hero say={say} />
 
       {sleeping ? (
-        <div className="card sleep-card">
-          <h3>Zitoune et Kiki sont fatiguées 💤</h3>
+        <div className="mission-card sleep-card">
+          <h2 className="mission-title">
+            Zitoune et Kiki sont fatiguées <Emo e="💤" />
+          </h2>
           <p>Tu as bien travaillé aujourd’hui ! Va jouer dehors, dessiner ou lire un livre. À demain !</p>
-          <button className="btn ghost" onClick={() => nav.go({ name: 'atelier' })}>
-            🎨 Voir mes coloriages
+          <button className="btn ghost wide" onClick={() => nav.go({ name: 'atelier' })}>
+            {tx('🎨 Voir mes coloriages')}
           </button>
         </div>
       ) : (
-        <>
-          <div className="card mission-card">
-            <div className="mission-title">
-              <span>🎯 Mission du jour</span>
-              <span className="time-left">⏱️ {Math.max(0, Math.ceil(left / 60))} min</span>
-            </div>
-            <div className="mission-steps">
-              {daily.mission.map((m, i) => {
-                const sk = SKILL_MAP[m.skill];
-                if (!sk) return null;
-                return (
-                  <div key={i} className={`mstep ${m.done ? 'done' : i === nextIdx ? 'cur' : ''} subj-${sk.subject}`}>
-                    <span className="mstep-icon">{m.done ? '✅' : sk.icon}</span>
-                    <span className="mstep-subj">{SUBJ_ICON[sk.subject]}</span>
-                    <span className={`mstep-name ${sk.subject === 'ar' ? 'ar' : ''}`}>{sk.subject === 'ar' ? sk.title.ar : sk.title.fr}</span>
-                  </div>
-                );
-              })}
-            </div>
-            {nextIdx >= 0 ? (
-              <button className="btn primary wide big pulse" onClick={start}>
-                {daily.mission.some((m) => m.done) ? 'On continue ! →' : 'C’est parti ! 🚀'}
-              </button>
-            ) : (
-              <div className="mission-done-note">Bravo ! Reviens demain pour une nouvelle mission 🌟</div>
-            )}
+        <div className="mission-card">
+          <h2 className="mission-title">
+            La mission du jour&nbsp;! <Emo e="✨" />
+          </h2>
+          <div className="stepper">
+            {daily.mission.map((m, i) => {
+              const subj = (SKILL_MAP[m.skill]?.subject ?? 'math') as 'math' | 'fr' | 'ar';
+              const Icon = STEP_ICON[subj];
+              return (
+                <div key={i} className={`step s-${subj} ${m.done ? 'done' : i === nextIdx ? 'cur' : ''}`}>
+                  {i > 0 && <span className={`step-line ${daily.mission[i - 1].done ? 'on' : ''}`} />}
+                  <span className="step-dot">
+                    <Icon size={44} />
+                    {m.done && (
+                      <span className="step-check" aria-label="fait">
+                        ✓
+                      </span>
+                    )}
+                  </span>
+                  <span className="step-label">{STEP_LABEL[subj]}</span>
+                </div>
+              );
+            })}
           </div>
-
-          {pendingPhoto.length > 0 && (
-            <button className="card photo-card" onClick={() => nav.go({ name: 'photo', id: pendingPhoto[0].id })}>
-              <span className="big-emoji">📸</span>
-              <div>
-                <strong>Mission spéciale de Papa</strong>
-                <div className="sub">{pendingPhoto[0].title}</div>
-              </div>
-              <span className="go">→</span>
+          {nextIdx >= 0 ? (
+            <button
+              className="btn primary wide big go-btn"
+              onClick={() => {
+                sfx.tap();
+                startMission();
+              }}
+            >
+              {tx(started ? 'On continue ! 🚀' : 'C’est parti ! 🚀')}
             </button>
+          ) : (
+            <div className="mission-done-note">{tx('Reviens demain pour une nouvelle mission 🌟')}</div>
           )}
-
-          <div className="tiles">
-            <Tile icon="🔢" label="Maths" color="#4D96FF" onClick={() => nav.go({ name: 'subject', subject: 'math' })} />
-            <Tile icon="📘" label="Français" color="#FF6B6B" onClick={() => nav.go({ name: 'subject', subject: 'fr' })} />
-            <Tile icon="📗" label="العربية" color="#5DBB63" ar onClick={() => nav.go({ name: 'subject', subject: 'ar' })} />
-            <Tile icon="📖" label="Leçons" color="#B388EB" onClick={() => nav.go({ name: 'lessons' })} />
-            <Tile icon="🎨" label="Coloriage" color="#FF8FAB" onClick={() => nav.go({ name: 'atelier' })} />
-            <Tile icon="🌷" label="Mon jardin" color="#FFC93C" onClick={() => nav.go({ name: 'garden' })} />
-          </div>
-        </>
+        </div>
       )}
+
+      {pendingPhoto.length > 0 && (
+        <button className="card photo-card" onClick={() => nav.go({ name: 'photo', id: pendingPhoto[0].id })}>
+          <Emo e="📸" size={40} />
+          <div>
+            <strong>Mission spéciale de Papa</strong>
+            <div className="sub">{pendingPhoto[0].title}</div>
+          </div>
+          <span className="go">→</span>
+        </button>
+      )}
+
+      <div className="home-grid">
+        <Tile icon={<IconSchool size={58} />} label="L’école des tortues" onClick={() => nav.go({ name: 'lessons' })} />
+        <Tile icon={<IconLab size={58} />} label="Le Labo 3D" onClick={() => nav.go({ name: 'lab' })} />
+        <Tile icon={<IconGarden size={58} />} label="Mon jardin" onClick={() => nav.go({ name: 'garden' })} />
+        <Tile icon={<IconBrush size={58} />} label="Coloriage" onClick={() => nav.go({ name: 'atelier' })} />
+      </div>
+
+      <h3 className="section-title practice-title">S’entraîner librement</h3>
+      <div className="practice-row">
+        <Tile small icon={<IconMaths size={42} />} label="Maths" onClick={() => nav.go({ name: 'subject', subject: 'math' })} />
+        <Tile small icon={<IconABC size={42} />} label="Français" onClick={() => nav.go({ name: 'subject', subject: 'fr' })} />
+        <Tile small icon={<IconArabic size={42} />} label="العربية" ar onClick={() => nav.go({ name: 'subject', subject: 'ar' })} />
+      </div>
+
+      <TabBar current="home" />
     </div>
   );
 }
 
-function Tile({ icon, label, color, onClick, ar }: { icon: string; label: string; color: string; onClick: () => void; ar?: boolean }) {
+function Tile({ icon, label, onClick, ar, small }: { icon: ReactNode; label: string; onClick: () => void; ar?: boolean; small?: boolean }) {
   return (
     <button
-      className="tile"
-      style={{ ['--tc' as any]: color }}
+      className={`tile ${small ? 'small' : ''}`}
       onClick={() => {
         sfx.tap();
         onClick();
       }}
     >
       <span className="tile-icon">{icon}</span>
-      <span className={`tile-label ${ar ? 'ar' : ''}`}>{label}</span>
+      <span className={`tile-label ${ar ? 'ar-ui' : ''}`}>{label}</span>
     </button>
   );
 }
@@ -202,13 +226,13 @@ export function ParentButton() {
   return (
     <button
       className="parent-btn"
-      aria-label="Espace parent"
+      aria-label="Espace parent (appui long)"
       onPointerDown={() => setHold(window.setTimeout(() => nav.go({ name: 'parent' }), 700))}
       onPointerUp={() => hold && clearTimeout(hold)}
       onPointerLeave={() => hold && clearTimeout(hold)}
       onClick={(e) => e.preventDefault()}
     >
-      ⚙️
+      <IconGear size={34} />
     </button>
   );
 }

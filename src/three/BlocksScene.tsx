@@ -6,7 +6,7 @@ import * as THREE from 'three';
 export type Place = 'th' | 'h' | 't' | 'u';
 export const PLACES: Place[] = ['th', 'h', 't', 'u'];
 export const PLACE_VALUE: Record<Place, number> = { th: 1000, h: 100, t: 10, u: 1 };
-export const PLACE_COLORS: Record<Place, string> = { th: '#FF6B6B', h: '#5DBB63', t: '#4D96FF', u: '#FFC93C' };
+export const PLACE_COLORS: Record<Place, string> = { th: '#E8615A', h: '#4CAF6A', t: '#3D86E0', u: '#F4B53A' };
 export const LOWER: Partial<Record<Place, Place>> = { th: 'h', h: 't', t: 'u' };
 export const HIGHER: Partial<Record<Place, Place>> = { h: 'th', t: 'h', u: 't' };
 

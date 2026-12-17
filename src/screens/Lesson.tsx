@@ -9,7 +9,9 @@ import { fill, gx, nb, praise, oops } from '../lib/i18n';
 import { speak, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { shuffle } from '../lib/random';
-import { ChoiceGrid, Confetti, SpeakButton } from '../components/ui';
+import { BerryChip, ChoiceGrid, Confetti, SpeakButton } from '../components/ui';
+import { Emo, tx } from '../components/Emo';
+import { IconReplay } from '../components/Icons';
 import Turtle from '../components/Turtle';
 
 const hasArabic = (s: string) => /[\u0600-\u06FF]/.test(s);
@@ -68,8 +70,8 @@ export default function LessonScreen({ id }: { id: string }) {
         <button className="icon-btn" onClick={nav.back} aria-label="Retour">
           ←
         </button>
-        <div className={`topbar-title small ${rtl ? 'ar' : ''}`}>
-          {lesson.icon} {title}
+        <div className={`topbar-title small ${rtl ? 'ar-ui' : ''}`}>
+          <Emo e={lesson.icon} /> {title}
         </div>
         <div className="topbar-right">
           {lesson.bilingual && phase !== 'done' && (
@@ -114,10 +116,10 @@ export default function LessonScreen({ id }: { id: string }) {
           />
           {s.wait && (
             <div className={`l-wait ${ready[step] ? 'ok' : ''} ${rtl ? 'ar' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
-              <span className="l-wait-txt">{ready[step] ? (rtl ? gx(profile.gender, 'أَحْسَنْتِ! 👏', 'أَحْسَنْتَ! 👏') : 'Bravo ! 👏') : nb(waitText)}</span>
+              <span className="l-wait-txt">{tx(ready[step] ? (rtl ? gx(profile.gender, 'أَحْسَنْتِ! 👏', 'أَحْسَنْتَ! 👏') : 'Bravo ! 👏') : nb(waitText))}</span>
               {!ready[step] && (
-                <button className="btn ghost small" onClick={() => setDemo((d) => d + 1)}>
-                  👀 {rtl ? 'أَرِنِي' : 'Montre-moi'}
+                <button className="btn ghost small show-me" onClick={() => setDemo((d) => d + 1)}>
+                  <Emo e="👀" /> {rtl ? 'أَرِنِي' : 'Montre-moi'}
                 </button>
               )}
             </div>
@@ -187,7 +189,7 @@ function Narration({ text, lang, helper, onReplay }: { text: string; lang: Lang;
       <div className="l-narr-btns">
         <SpeakButton text={speechText(text, lang)} lang={lang} small />
         <button className="speak-btn small replay-btn" onClick={onReplay} aria-label={rtl ? 'أُعِيدُ' : 'Revoir'} title={rtl ? 'أُعِيدُ' : 'Revoir'}>
-          🔁
+          <IconReplay size={24} />
         </button>
       </div>
     </div>
@@ -217,7 +219,7 @@ function Quiz({ qs, lang, onDone }: { qs: QuizQ[]; lang: Lang; onDone: () => voi
         <span className="l-quiz-n">
           {i + 1} / {qs.length}
         </span>
-        <p className="prompt">{nb(q.prompt)}</p>
+        <p className="prompt">{tx(nb(q.prompt))}</p>
         <SpeakButton text={speechText(q.prompt, lang)} lang={lang} small />
       </div>
       <ChoiceGrid
@@ -239,10 +241,10 @@ function Quiz({ qs, lang, onDone }: { qs: QuizQ[]; lang: Lang; onDone: () => voi
       />
       {picked && (
         <div className={`l-quiz-fb pop-in ${ok ? 'ok' : 'ko'} ${rtl ? 'ar' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
-          <Turtle who={ok ? 'kiki' : 'zitoune'} mood={ok ? 'cheer' : 'think'} size={54} flip={rtl} />
+          <Turtle who={ok ? 'kiki' : 'zitoune'} mood={ok ? 'cheer' : 'think'} size={ok ? 42 : 54} flip={rtl} />
           <div>
             <strong>{ok ? praise(lang, profile.gender) : oops(lang, profile.gender)}</strong>
-            {q.explain && <p>{nb(q.explain)}</p>}
+            {q.explain && <p>{tx(nb(q.explain))}</p>}
           </div>
         </div>
       )}
@@ -284,10 +286,10 @@ function LessonDone({ lessonId, lang, reward, onReplay }: { lessonId: string; la
       <Confetti fire={1} />
       <div className="done-turtles">
         <Turtle who="zitoune" mood="cheer" size={120} />
-        <Turtle who="kiki" mood="cheer" size={90} />
+        <Turtle who="kiki" mood="cheer" size={72} />
       </div>
-      <h2 className={rtl ? 'ar' : ''}>{rtl ? gx(profile.gender, 'فَهِمْتِ الدَّرْسَ! 🎓', 'فَهِمْتَ الدَّرْسَ! 🎓') : 'Leçon comprise ! 🎓'}</h2>
-      {reward && <span className="berry-chip big">+2 🍓</span>}
+      <h2 className={rtl ? 'ar' : ''}>{tx(rtl ? gx(profile.gender, 'فَهِمْتِ الدَّرْسَ! 🎓', 'فَهِمْتَ الدَّرْسَ! 🎓') : 'Leçon comprise ! 🎓')}</h2>
+      {reward && <BerryChip big plus n={2} />}
       {skill && (
         <button
           className={`btn primary wide big ${rtl ? 'ar' : ''}`}
@@ -296,7 +298,7 @@ function LessonDone({ lessonId, lang, reward, onReplay }: { lessonId: string; la
             else nav.replace({ name: 'activity', skill });
           }}
         >
-          {fromActivity ? (rtl ? 'أَعُودُ إِلَى التَّمَارِينِ 💪' : 'Je retourne aux exercices 💪') : rtl ? 'أَتَمَرَّنُ الْآنَ 💪' : 'Je m’entraîne 💪'}
+          {tx(fromActivity ? (rtl ? 'أَعُودُ إِلَى التَّمَارِينِ 💪' : 'Je retourne aux exercices 💪') : rtl ? 'أَتَمَرَّنُ الْآنَ 💪' : 'Je m’entraîne 💪')}
         </button>
       )}
       <button className="btn ghost wide" onClick={onReplay}>

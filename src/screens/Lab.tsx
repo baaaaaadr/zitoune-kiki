@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useState } from 'react';
 import BlocksScene, { useBlocks, type Place } from '../three/BlocksScene';
 import PlaceTable from '../components/PlaceTable';
@@ -64,7 +65,7 @@ export default function Lab() {
         max={19}
       />
       <button className="btn ghost wide" onClick={() => reset({})}>
-        {lang === 'ar' ? 'أَبْدَأُ مِنْ جَدِيدٍ' : 'Tout effacer'} 🧹
+        {lang === 'ar' ? 'أَبْدَأُ مِنْ جَدِيدٍ' : 'Tout effacer'} <Emo e="🧹" />
       </button>
     </div>
   );

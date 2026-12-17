@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type FC, type ReactNode } from 'react';
+import { tx } from '../components/Emo';
 import type { StageProps } from './types';
 import type { Lang } from '../engine/types';
 import BlocksScene, { useBlocks, countsOf, PLACE_COLORS, PLACES, type BlockItem, type Counts, type Place } from '../three/BlocksScene';
@@ -18,10 +19,10 @@ export function Rich({ text }: { text: string }) {
       {parts.map((p, i) =>
         i % 2 ? (
           <b key={i} className="hl">
-            {p}
+            {tx(p)}
           </b>
         ) : (
-          <Fragment key={i}>{p}</Fragment>
+          <Fragment key={i}>{tx(p)}</Fragment>
         ),
       )}
     </>

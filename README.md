@@ -67,3 +67,11 @@ npm run build    # build de production dans dist/
 À chaque push sur `main`, l'application est construite puis publiée sur la branche `gh-pages`, c'est-à-dire sur GitHub Pages.
 
 Technologies : Vite, React, TypeScript, three.js (react-three-fiber), zustand et vite-plugin-pwa.
+
+## Design
+
+Le style s'appelle « Les Carnets de l'Atlas » : un livre d'images chaleureux, avec un fond crème, du vert olive, du terracotta et un clin d'œil marocain (la fontaine en zellige du jardin).
+
+- **Polices :** Fredoka pour le français, Readex Pro pour les boutons en arabe, Noto Naskh Arabic pour les textes à lire (avec harakat).
+- **Illustrations :** Zitoune, Kiki, le jardin et les icônes de navigation sont dessinés en SVG dans le code (`src/components/Turtle.tsx`, `GardenArt.tsx`, `Icons.tsx`).
+- **Emojis :** ils sont remplacés par les icônes [Fluent Emoji Flat](https://github.com/microsoft/fluentui-emoji) de Microsoft (licence MIT), pour un rendu identique sur tous les téléphones. Avant chaque build, `scripts/gen-emoji.mjs` n'embarque que les icônes réellement utilisées.

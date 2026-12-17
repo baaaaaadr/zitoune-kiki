@@ -1,5 +1,6 @@
 /* Leçons d'arabe : les harakat, lam solaire / lunaire, masculin / féminin, singulier / duel / pluriel.
    Le texte principal est en arabe (avec harakat), la ligne d'aide en français s'affiche en dessous. */
+import { tx } from '../components/Emo';
 import { useRef, useState, type ReactNode } from 'react';
 import type { Lesson } from './types';
 import { scenes, useTimers, useDemo, useSeq } from './kit';
@@ -32,7 +33,7 @@ function Transform({ rows, note }: { rows: [string, string, string?][]; note?: s
       <div className="ar-rows" dir="rtl">
         {rows.map(([a, b, e], i) => (
           <div key={a} className={i < k ? 'pop-in' : 'hide'}>
-            {e && <span className="ar-emo">{e}</span>}
+            {e && <span className="ar-emo">{tx(e)}</span>}
             <Say w={a} />
             <span className="ar-arrow">←</span>
             <Say w={b} className="hl" />
@@ -64,7 +65,7 @@ function ArPick({ before = '', after = '', choices, answer, emoji, done, demo }:
   useDemo(demo, () => pickW(answer));
   return (
     <Card>
-      {emoji && <div className="ar-big-emo">{emoji}</div>}
+      {emoji && <div className="ar-big-emo">{tx(emoji)}</div>}
       <div className="ar-sent" dir="rtl">
         {before} <span className={`blank ${ok ? 'ok pop-in' : ''}`}>{ok ? answer : '…'}</span> {after}
       </div>
@@ -464,7 +465,7 @@ const NumberStage = scenes([
           ['🍎🍎🍎', 'الْجَمْعُ', '3+'],
         ].map(([e, n, c], i) => (
           <Card key={n} className={i < k ? 'pop-in' : 'hide'}>
-            <span className="g-emo">{e}</span>
+            <span className="g-emo">{tx(e)}</span>
             <b className="ar">{n}</b>
             <small dir="ltr">{c}</small>
           </Card>

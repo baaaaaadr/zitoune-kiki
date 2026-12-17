@@ -1,3 +1,4 @@
+import { Emo } from '../components/Emo';
 import { useState } from 'react';
 import { useStore } from '../store';
 import Turtle from '../components/Turtle';
@@ -18,7 +19,7 @@ export default function Onboarding() {
         <h1 className="logo">Zitoune & Kiki</h1>
         <div className="done-turtles">
           <Turtle who="zitoune" mood="happy" size={150} />
-          <Turtle who="kiki" mood="cheer" size={110} />
+          <Turtle who="kiki" mood="cheer" size={90} />
         </div>
         <div className="card">
           <p className="parent-note">👨‍👧 <b>Pour le parent</b> : quelques réglages (30 secondes). Tout reste sur ce téléphone, rien n’est envoyé sur internet.</p>
@@ -75,16 +76,18 @@ export default function Onboarding() {
     <div className="screen onboarding">
       <div className="done-turtles">
         <Turtle who="zitoune" mood="cheer" size={150} />
-        <Turtle who="kiki" mood="cheer" size={110} />
+        <Turtle who="kiki" mood="cheer" size={90} />
       </div>
       <div className="card center">
-        <h2>Bonjour {name} ! 👋</h2>
+        <h2>
+          Bonjour {name} ! <Emo e="👋" />
+        </h2>
         <p>
           Je suis <b>Zitoune</b>, et voici <b>Kiki</b>. Chaque jour, on te propose une <b>mission</b> : un peu de maths, de français et d’arabe.
         </p>
-        <p>Chaque bonne réponse te donne une 🍓. Avec les fraises, tu peux nous nourrir, décorer le jardin et débloquer des coloriages !</p>
+        <p>Chaque bonne réponse te donne une <Emo e="🍓" />. Avec les fraises, tu peux nous nourrir, décorer le jardin et débloquer des coloriages !</p>
         <button className="btn primary wide big" onClick={() => setProfile({ onboarded: true })}>
-          On commence ! 🚀
+          On commence ! <Emo e="🚀" />
         </button>
       </div>
     </div>

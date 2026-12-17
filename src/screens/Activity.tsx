@@ -7,7 +7,8 @@ import { pick } from '../lib/random';
 import { speak, stopSpeech } from '../lib/speech';
 import { sfx } from '../lib/sfx';
 import { praise, oops, ui, gx, nb } from '../lib/i18n';
-import { ChoiceGrid, Numpad, SpeakButton, Confetti, Stars } from '../components/ui';
+import { ChoiceGrid, Numpad, SpeakButton, Confetti, Stars, BerryChip } from '../components/ui';
+import { Emo, tx } from '../components/Emo';
 import Turtle from '../components/Turtle';
 import { lessonsForSkill } from '../lessons';
 
@@ -164,14 +165,14 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
             <span key={i} className={i < idx ? 'done' : i === idx ? 'cur' : ''} />
           ))}
         </div>
-        <span className="berry-chip">🍓 {berries}</span>
+        <BerryChip n={berries} />
       </div>
-      {banner && <div className="banner pop-in">{banner}</div>}
+      {banner && <div className="banner pop-in">{tx(banner)}</div>}
 
       <div className="act-body">
         {q.passage && <Passage p={q.passage} />}
         <div className={`prompt-row ${rtl ? 'ar' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
-          <p className="prompt">{nb(q.prompt)}</p>
+          <p className="prompt">{tx(nb(q.prompt))}</p>
           <SpeakButton text={q.speak && !q.autoSpeak ? q.speak : q.prompt} lang={q.lang} small />
         </div>
         {Visual && !(q.input === 'custom' && Interactive) && <Visual q={q.data ? q : { ...q, data: {} }} revealed={revealed} />}
@@ -191,9 +192,9 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
       {phase !== 'ask' && (
         <div className={`feedback ${phase}`} dir={rtl ? 'rtl' : 'ltr'}>
           <div className="fb-head">
-            <Turtle who={phase === 'right' ? 'kiki' : 'zitoune'} mood={phase === 'right' ? 'cheer' : 'think'} size={70} flip={rtl} />
+            <Turtle who={phase === 'right' ? 'kiki' : 'zitoune'} mood={phase === 'right' ? 'cheer' : 'think'} size={phase === 'right' ? 56 : 72} flip={rtl} />
             <div className={`fb-text ${rtl ? 'ar' : ''}`}>
-              <strong>{feedback}</strong>
+              <strong>{tx(feedback)}</strong>
               {phase === 'reveal' && (
                 <div className="fb-answer">
                   {L.answerWas} <b dir="auto">{q.input === 'custom' && q.data?.target != null ? q.data.target : q.answer}</b>
@@ -205,7 +206,7 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
           {(phase === 'wrong' || phase === 'reveal') && q.explain && (
             <div className={`fb-explain ${rtl ? 'ar' : ''}`}>
               {q.explain.split('\n').map((l, i) => (
-                <p key={i}>{nb(l)}</p>
+                <p key={i}>{tx(nb(l))}</p>
               ))}
               <SpeakButton text={q.explain} lang={q.lang} small />
             </div>
@@ -229,13 +230,13 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
           <div className={`modal lesson-offer ${rtl ? 'ar' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
             <Turtle who="zitoune" mood="happy" size={110} />
             <p>
-              <b>{rtl ? 'دَرْسٌ جَدِيدٌ! 📖' : 'Nouvelle notion ! 📖'}</b>
+              <b>{tx(rtl ? 'دَرْسٌ جَدِيدٌ! 📖' : 'Nouvelle notion ! 📖')}</b>
               <br />
               {rtl ? gx(profile.gender, 'تَشْرَحُ لَكِ زِيتُون أَوَّلًا فِي دَقِيقَةٍ وَاحِدَةٍ.', 'تَشْرَحُ لَكَ زِيتُون أَوَّلًا فِي دَقِيقَةٍ وَاحِدَةٍ.') : 'Zitoune t’explique d’abord, en une minute.'}
             </p>
             <div className="col">
               <button className="btn primary wide" onClick={() => nav.go({ name: 'lesson', id: lessonOffer.id })}>
-                {rtl ? 'أُشَاهِدُ الدَّرْسَ' : 'Voir la leçon'} {lessonOffer.icon}
+                {rtl ? 'أُشَاهِدُ الدَّرْسَ' : 'Voir la leçon'} <Emo e={lessonOffer.icon} />
               </button>
               <button className="btn ghost wide" onClick={() => setOffer(false)}>
                 {rtl ? 'أَعْرِفُ هَذَا ←' : 'Je connais déjà →'}
@@ -248,7 +249,7 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
       {quitAsk && (
         <div className="modal-bg" onClick={() => setQuitAsk(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <Turtle who="kiki" mood="think" size={110} />
+            <Turtle who="kiki" mood="think" size={84} />
             <p className={rtl ? 'ar' : ''}>{rtl ? gx(profile.gender, 'هَلْ تُرِيدِينَ التَّوَقُّفَ حَقًّا؟', 'هَلْ تُرِيدُ التَّوَقُّفَ حَقًّا؟') : 'Tu veux vraiment arrêter\u00a0?'}</p>
             <div className="row">
               <button className="btn ghost" onClick={() => nav.back()}>
@@ -277,7 +278,7 @@ function Passage({ p }: { p: { text: string; lang: Lang; title?: string } }) {
           {open ? '▴' : '▾'}
         </button>
       </div>
-      {open && <div className="passage-text">{nb(p.text)}</div>}
+      {open && <div className="passage-text">{tx(nb(p.text))}</div>}
     </div>
   );
 }
@@ -318,7 +319,7 @@ function Done({ skill, score, total, earned, mission, levelFrom, lang }: { skill
       <div className="done-card pop-in">
         <div className="done-turtles">
           <Turtle who="zitoune" mood="cheer" size={130} />
-          <Turtle who="kiki" mood="cheer" size={95} />
+          <Turtle who="kiki" mood="cheer" size={78} />
         </div>
         <Stars n={stars} />
         <h2>
@@ -328,12 +329,20 @@ function Done({ skill, score, total, earned, mission, levelFrom, lang }: { skill
           {msg}
         </p>
         <div className="done-stats">
-          <span className="berry-chip big">+{earned} 🍓</span>
-          {lvl > levelFrom && <span className="lvl-chip">⭐ {lang === 'ar' ? 'مُسْتَوًى' : 'Niveau'} {lvl}</span>}
-          {lvl === max && lvl > 1 && <span className="lvl-chip gold">🏆 {ar ? 'أَعْلَى مُسْتَوًى' : 'Niveau max'}</span>}
+          <BerryChip big plus n={earned} />
+          {lvl > levelFrom && (
+            <span className="lvl-chip">
+              <Emo e="⭐" /> {lang === 'ar' ? 'مُسْتَوًى' : 'Niveau'} {lvl}
+            </span>
+          )}
+          {lvl === max && lvl > 1 && (
+            <span className="lvl-chip gold">
+              <Emo e="🏆" /> {ar ? 'أَعْلَى مُسْتَوًى' : 'Niveau max'}
+            </span>
+          )}
         </div>
         <button className={`btn primary wide big ${ar ? 'ar' : ''}`} onClick={goNext}>
-          {btn}
+          {tx(btn)}
         </button>
       </div>
     </div>

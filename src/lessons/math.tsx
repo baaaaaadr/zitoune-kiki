@@ -89,7 +89,7 @@ const ValueStage = scenes([
         <div className={`trap ${k >= 2 ? 'on' : ''}`}>
           <div className="l-big" dir="ltr">
             <span className="ul">34</span>
-            <span className="ghost">7</span>
+            <span className="faded">7</span>
           </div>
           <span className={lang === 'ar' ? 'ar' : ''}>{T(lang, 'le nombre de dizaines : 34', 'عَدَدُ الْعَشَرَاتِ: 34')}</span>
         </div>

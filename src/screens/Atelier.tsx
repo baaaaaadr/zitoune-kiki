@@ -1,8 +1,11 @@
+import { IconBrush } from '../components/Icons';
+import TabBar from '../components/TabBar';
+import { Emo, tx } from '../components/Emo';
 import { useState } from 'react';
 import { PAGES, renderShape } from '../data/coloring';
 import { useStore } from '../store';
 import { useNav } from '../nav';
-import { TopBar } from '../components/ui';
+import { TopBar, BerryChip } from '../components/ui';
 import { sfx } from '../lib/sfx';
 
 export function PageSvg({ id, onTap, className }: { id: string; onTap?: (region: string) => void; className?: string }) {
@@ -21,9 +24,18 @@ export default function Atelier() {
   const berries = useStore((s) => s.berries);
   const [msg, setMsg] = useState('');
   return (
-    <div className="screen atelier">
-      <TopBar onBack={nav.back} title="🎨 Atelier coloriage" right={<span className="berry-chip">🍓 {berries}</span>} />
-      {msg && <div className="toast pop-in">{msg}</div>}
+    <div className="screen atelier has-tabbar">
+      <TopBar
+        onBack={nav.back}
+        title={
+          <span className="title-with-icon">
+            <IconBrush size={36} />
+            Coloriage
+          </span>
+        }
+        right={<BerryChip n={berries} />}
+      />
+      {msg && <div className="toast pop-in">{tx(msg)}</div>}
       <div className="page-grid">
         {PAGES.map((p) => {
           const open = unlocked.includes(p.id) || p.price === 0;
@@ -44,11 +56,16 @@ export default function Atelier() {
             >
               <PageSvg id={p.id} />
               <span className="page-title">{p.title}</span>
-              {!open && <span className="lock">🔒 {p.price} 🍓</span>}
+              {!open && (
+                <span className="lock">
+                  <Emo e="🔒" /> {p.price} <Emo e="🍓" />
+                </span>
+              )}
             </button>
           );
         })}
       </div>
+      <TabBar />
     </div>
   );
 }

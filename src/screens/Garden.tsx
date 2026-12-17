@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { useNav } from '../nav';
-import { TopBar } from '../components/ui';
+import { TopBar, BerryChip } from '../components/ui';
+import { Emo, tx } from '../components/Emo';
+import TabBar from '../components/TabBar';
 import { GardenScene } from './Home';
 import { GARDEN_ITEMS } from '../data/garden';
 import { sfx } from '../lib/sfx';
@@ -35,19 +37,28 @@ export default function Garden() {
     }
   };
   return (
-    <div className="screen garden-screen">
-      <TopBar onBack={nav.back} title="🌷 Mon jardin" right={<span className="berry-chip">🍓 {berries}</span>} />
+    <div className="screen garden-screen has-tabbar">
+      <TopBar onBack={nav.back} title="🌷 Mon jardin" right={<BerryChip n={berries} />} />
       <GardenScene compact />
-      {msg && <div className="toast pop-in">{msg}</div>}
+      {msg && <div className="toast pop-in">{tx(msg)}</div>}
       <div className="feed-row">
         {(['zitoune', 'kiki'] as const).map((who) => (
           <button key={who} className={`feed-btn ${eating === who ? 'eating' : ''}`} onClick={() => feed(who)}>
-            <Turtle who={who} mood={eating === who ? 'eat' : 'happy'} size={who === 'zitoune' ? 80 : 64} />
+            <Turtle who={who} mood={eating === who ? 'eat' : 'happy'} size={who === 'zitoune' ? 84 : 52} />
             <span>
-              Nourrir {who === 'zitoune' ? 'Zitoune' : 'Kiki'} <b style={{ display: 'block', whiteSpace: 'nowrap' }}>2&nbsp;🍓</b>
+              Nourrir {who === 'zitoune' ? 'Zitoune' : 'Kiki'}
+              <b className="feed-price">
+                2 <Emo e="🍓" />
+              </b>
             </span>
-            <small>❤️ {hearts[who]}</small>
-            {eating === who && <span className="hearts-fly">❤️</span>}
+            <small>
+              <Emo e="❤️" /> {hearts[who]}
+            </small>
+            {eating === who && (
+              <span className="hearts-fly">
+                <Emo e="❤️" />
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -57,13 +68,24 @@ export default function Garden() {
           const has = owned.includes(g.id);
           return (
             <button key={g.id} className={`shop-item ${has ? 'owned' : ''}`} disabled={has} onClick={() => buy(g.id, g.price)}>
-              <span className="shop-emoji">{g.e}</span>
+              <span className="shop-emoji">
+                <Emo e={g.e} size={40} />
+              </span>
               <span className="shop-name">{g.name}</span>
-              <span className="shop-price">{has ? '✓' : `${g.price} 🍓`}</span>
+              <span className="shop-price">
+                {has ? (
+                  '✓'
+                ) : (
+                  <>
+                    {g.price} <Emo e="🍓" />
+                  </>
+                )}
+              </span>
             </button>
           );
         })}
       </div>
+      <TabBar current="garden" />
     </div>
   );
 }

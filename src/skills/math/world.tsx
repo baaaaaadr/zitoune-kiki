@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tx } from '../../components/Emo';
 import type { InteractiveProps, Lang, Q, SkillDef, VisualProps } from '../../engine/types';
 import { ClockFace, Money, MoneyRow } from '../../components/MathVisuals';
 import { rand, pick, shuffle, choicesFrom } from '../../lib/random';
@@ -46,7 +47,7 @@ function MoneyVisual({ q }: VisualProps) {
   if (q.data.item) {
     return (
       <div className="souk-item">
-        <span className="souk-emoji">{q.data.item}</span>
+        <span className="souk-emoji">{tx(q.data.item)}</span>
         <span className="price-tag">{q.data.price} DH</span>
         {q.data.paid && (
           <span className="paid">
@@ -65,7 +66,7 @@ function PayInteractive({ q, onSubmit, disabled }: InteractiveProps) {
   return (
     <div className="pay">
       <div className="souk-item">
-        <span className="souk-emoji">{q.data.item}</span>
+        <span className="souk-emoji">{tx(q.data.item)}</span>
         <span className="price-tag">{q.data.price} DH</span>
       </div>
       <div className="tray" aria-label="plateau">

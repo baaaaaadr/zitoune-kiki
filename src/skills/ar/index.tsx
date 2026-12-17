@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { tx } from '../../components/Emo';
 import type { GenCtx, Q, SkillDef, VisualProps } from '../../engine/types';
 import { AR_WORDS, STORIES_AR, definite, wrongDefinite, isSun, dual, wrongDual, soundFemPlural, LOOKALIKE, stripTanwin, type ArWord } from '../../data/ar';
 import { pick, sample, shuffle, choicesFrom } from '../../lib/random';
@@ -167,7 +168,7 @@ export const arSunMoon: SkillDef = {
   },
   Visual: ({ q }) => (
     <div className="ar-word-card">
-      <span className="emoji">{q.data.emoji}</span>
+      <span className="emoji">{tx(q.data.emoji)}</span>
       {q.data.word && <span className="ar big-ar">{q.data.word}</span>}
     </div>
   ),
@@ -209,7 +210,7 @@ export const arVocab: SkillDef = {
       explain: `${w.e} = ${w.w} (${w.fr})`,
     };
   },
-  Visual: ({ q }) => (q.data?.emoji ? <div className="emoji-hero">{q.data.emoji}</div> : null),
+  Visual: ({ q }) => (q.data?.emoji ? <div className="emoji-hero">{tx(q.data.emoji)}</div> : null),
 };
 
 /* ---------------- Grammaire ---------------- */
@@ -311,7 +312,7 @@ export const arGrammar: SkillDef = {
   },
   Visual: ({ q, revealed }) => (
     <div className="ar-word-card">
-      {q.data?.emoji && <span className="emoji">{q.data.emoji}</span>}
+      {q.data?.emoji && <span className="emoji">{tx(q.data.emoji)}</span>}
       {q.data?.phrase && <span className="ar big-ar">{q.data.phrase.replace('______', revealed ? q.answer : '______')}</span>}
     </div>
   ),

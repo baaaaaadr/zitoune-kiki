@@ -8,18 +8,18 @@ export interface GardenItem {
   size: number; // px
 }
 export const GARDEN_ITEMS: GardenItem[] = [
-  { id: 'tulipes', e: '🌷', name: 'Tulipes', price: 5, x: 8, y: 74, size: 30 },
-  { id: 'champignon', e: '🍄', name: 'Champignon', price: 5, x: 88, y: 80, size: 26 },
-  { id: 'coccinelle', e: '🐞', name: 'Coccinelle', price: 5, x: 62, y: 86, size: 20 },
-  { id: 'tournesol', e: '🌻', name: 'Tournesol', price: 8, x: 20, y: 60, size: 38 },
-  { id: 'fraisier', e: '🍓', name: 'Fraisier', price: 10, x: 76, y: 70, size: 26 },
-  { id: 'papillon', e: '🦋', name: 'Papillon', price: 10, x: 40, y: 22, size: 28 },
-  { id: 'oiseau', e: '🐦', name: 'Petit oiseau', price: 12, x: 70, y: 16, size: 28 },
-  { id: 'plante', e: '🪴', name: 'Plante en pot', price: 12, x: 93, y: 62, size: 32 },
-  { id: 'cabane', e: '🛖', name: 'Cabane des tortues', price: 25, x: 6, y: 50, size: 48 },
-  { id: 'fontaine', e: '⛲', name: 'Fontaine (la mer de Kiki)', price: 30, x: 52, y: 50, size: 46 },
-  { id: 'arcenciel', e: '🌈', name: 'Arc-en-ciel', price: 40, x: 50, y: 4, size: 70 },
-  { id: 'chateau', e: '🏰', name: 'Château de princesse', price: 60, x: 84, y: 38, size: 52 },
+  { id: 'tulipes', e: '🌷', name: 'Tulipes', price: 5, x: 9, y: 68, size: 30 },
+  { id: 'champignon', e: '🍄', name: 'Champignon', price: 5, x: 90, y: 70, size: 26 },
+  { id: 'coccinelle', e: '🐞', name: 'Coccinelle', price: 5, x: 48, y: 74, size: 20 },
+  { id: 'tournesol', e: '🌻', name: 'Tournesol', price: 8, x: 36, y: 50, size: 38 },
+  { id: 'fraisier', e: '🍓', name: 'Fraisier', price: 10, x: 74, y: 68, size: 26 },
+  { id: 'papillon', e: '🦋', name: 'Papillon', price: 10, x: 46, y: 26, size: 28 },
+  { id: 'oiseau', e: '🐦', name: 'Petit oiseau', price: 12, x: 30, y: 10, size: 28 },
+  { id: 'plante', e: '🪴', name: 'Plante en pot', price: 12, x: 96, y: 56, size: 32 },
+  { id: 'cabane', e: '🛖', name: 'Cabane des tortues', price: 25, x: 9, y: 44, size: 48 },
+  { id: 'fontaine', e: '⛲', name: 'Fontaine (la mer de Kiki)', price: 30, x: 80, y: 42, size: 46 },
+  { id: 'arcenciel', e: '🌈', name: 'Arc-en-ciel', price: 40, x: 62, y: 1, size: 70 },
+  { id: 'chateau', e: '🏰', name: 'Château de princesse', price: 60, x: 90, y: 16, size: 52 },
 ];
 
 export const FACTS: string[] = [
