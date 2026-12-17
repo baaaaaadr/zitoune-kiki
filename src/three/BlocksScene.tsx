@@ -15,6 +15,10 @@ export interface BlockItem {
   id: string;
   kind: Place;
   spawn?: V3;
+  /** cible imposée (rassemblement avant un regroupement, ou envol quand on enlève) */
+  to?: V3;
+  /** bloc en train de partir (soustraction) : il s'envole et disparaît */
+  out?: boolean;
 }
 export interface Counts {
   th: number;
@@ -36,19 +40,19 @@ export function blocksFromCounts(c: Partial<Counts>): BlockItem[] {
 }
 export function countsOf(blocks: BlockItem[]): Counts {
   const c: Counts = { th: 0, h: 0, t: 0, u: 0 };
-  for (const b of blocks) c[b.kind]++;
+  for (const b of blocks) if (!b.out) c[b.kind]++;
   return c;
 }
 export const valueOf = (c: Counts) => c.th * 1000 + c.h * 100 + c.t * 10 + c.u;
 
-export function useBlocks(initial: Partial<Counts> = {}) {
+export function useBlocks(initial: Partial<Counts> = {}, slow = 1) {
   const [blocks, setBlocks] = useState<BlockItem[]>(() => blocksFromCounts(initial));
   const counts = useMemo(() => countsOf(blocks), [blocks]);
   const add = useCallback((k: Place) => setBlocks((b) => [...b, { id: nid(k), kind: k }]), []);
   const remove = useCallback(
     (k: Place) =>
       setBlocks((b) => {
-        const idx = b.map((x) => x.kind).lastIndexOf(k);
+        const idx = b.map((x) => (x.to ? '' : x.kind)).lastIndexOf(k);
         if (idx < 0) return b;
         return b.filter((_, i) => i !== idx);
       }),
@@ -57,7 +61,7 @@ export function useBlocks(initial: Partial<Counts> = {}) {
   const breakOne = useCallback((id: string) => {
     setBlocks((b) => {
       const blk = b.find((x) => x.id === id);
-      if (!blk) return b;
+      if (!blk || blk.to) return b;
       const low = LOWER[blk.kind];
       if (!low) return b;
       const p = livePos.get(id) || new THREE.Vector3();
@@ -74,28 +78,56 @@ export function useBlocks(initial: Partial<Counts> = {}) {
   }, []);
   const breakKind = useCallback(
     (k: Place) => {
-      const last = [...blocks].reverse().find((x) => x.kind === k);
+      const last = [...blocks].reverse().find((x) => x.kind === k && !x.to);
       if (last) breakOne(last.id);
     },
     [blocks, breakOne],
   );
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => clearTimeout(t)), []);
   const group = useCallback((k: Place) => {
-    // group 10 blocks of kind k into one of the higher kind
+    // 1) les 10 blocs se rassemblent pour former le bloc supérieur, 2) ils sont remplacés par ce bloc
+    const hi = HIGHER[k];
+    if (!hi) return;
+    let ids = new Set<string>();
+    const c = new THREE.Vector3();
     setBlocks((b) => {
-      const hi = HIGHER[k];
-      if (!hi) return b;
-      const ofK = b.filter((x) => x.kind === k);
+      const ofK = b.filter((x) => x.kind === k && !x.to);
       if (ofK.length < 10) return b;
       const take = ofK.slice(-10);
-      const c = new THREE.Vector3();
+      c.set(0, 0, 0);
       take.forEach((x) => c.add(livePos.get(x.id) || new THREE.Vector3()));
       c.divideScalar(10);
-      const ids = new Set(take.map((x) => x.id));
-      return [...b.filter((x) => !ids.has(x.id)), { id: nid(hi), kind: hi, spawn: [c.x, c.y + 3, c.z] }];
+      const shape = (i: number): V3 => (k === 'u' ? [c.x, 0.46 + i, c.z] : k === 't' ? [c.x - 4.5 + i, 4.96, c.z] : [c.x, 0.46 + i, c.z]);
+      ids = new Set(take.map((x) => x.id));
+      let i = 0;
+      return b.map((x) => (ids.has(x.id) ? { ...x, to: shape(i++) } : x));
     });
-  }, []);
+    timers.current.push(
+      window.setTimeout(() => {
+        setBlocks((b) => {
+          if (!b.some((x) => ids.has(x.id))) return b;
+          return [...b.filter((x) => !ids.has(x.id)), { id: nid(hi), kind: hi, spawn: [c.x, 4.96, c.z] }];
+        });
+      }, 850 * slow),
+    );
+  }, [slow]);
+  const takeAway = useCallback((k: Place, n = 1) => {
+    // les blocs enlevés s'envolent puis disparaissent
+    let ids = new Set<string>();
+    setBlocks((b) => {
+      const ofK = b.filter((x) => x.kind === k && !x.to).slice(-n);
+      ids = new Set(ofK.map((x) => x.id));
+      return b.map((x) => {
+        if (!ids.has(x.id)) return x;
+        const p = livePos.get(x.id) || new THREE.Vector3();
+        return { ...x, out: true, to: [p.x + 2, p.y + 9, p.z + 6] as V3 };
+      });
+    });
+    timers.current.push(window.setTimeout(() => setBlocks((b) => b.filter((x) => !ids.has(x.id))), 900 * slow));
+  }, [slow]);
   const reset = useCallback((c: Partial<Counts>) => setBlocks(blocksFromCounts(c)), []);
-  return { blocks, counts, value: valueOf(counts), add, remove, breakOne, breakKind, group, reset };
+  return { blocks, counts, value: valueOf(counts), add, remove, breakOne, breakKind, group, takeAway, reset };
 }
 
 /* ---------- materials ---------- */
@@ -166,7 +198,8 @@ const geoCache: Partial<Record<Place, THREE.BoxGeometry>> = {};
 const geo = (k: Place) => (geoCache[k] ||= new THREE.BoxGeometry(...DIMS[k]));
 
 /* ---------- layout ---------- */
-function computeLayout(blocks: BlockItem[]) {
+function computeLayout(all: BlockItem[]) {
+  const blocks = all.filter((b) => !b.to);
   const byKind: Record<Place, BlockItem[]> = { th: [], h: [], t: [], u: [] };
   blocks.forEach((b) => byKind[b.kind].push(b));
   const pos = new Map<string, V3>();
@@ -195,8 +228,9 @@ function computeLayout(blocks: BlockItem[]) {
   // bounds
   const min = new THREE.Vector3(Infinity, 0, Infinity);
   const max = new THREE.Vector3(-Infinity, 1, -Infinity);
-  blocks.forEach((b) => {
-    const p = pos.get(b.id)!;
+  all.forEach((b) => {
+    if (b.out) return;
+    const p = b.to || pos.get(b.id)!;
     const d = DIMS[b.kind];
     min.x = Math.min(min.x, p[0] - d[0] / 2);
     max.x = Math.max(max.x, p[0] + d[0] / 2);
@@ -204,7 +238,7 @@ function computeLayout(blocks: BlockItem[]) {
     max.z = Math.max(max.z, p[2] + d[2] / 2);
     max.y = Math.max(max.y, p[1] + d[1] / 2);
   });
-  if (!blocks.length) {
+  if (!all.some((b) => !b.out)) {
     min.set(-1, 0, -1);
     max.set(1, 1, 1);
   }
@@ -214,7 +248,7 @@ function computeLayout(blocks: BlockItem[]) {
 }
 
 /* ---------- components ---------- */
-function Block({ item, target, onTap }: { item: BlockItem; target: V3; onTap?: (b: BlockItem) => void }) {
+function Block({ item, target, onTap, slow = 1 }: { item: BlockItem; target: V3; onTap?: (b: BlockItem) => void; slow?: number }) {
   const ref = useRef<THREE.Mesh>(null!);
   const tv = useMemo(() => new THREE.Vector3(), []);
   const born = useRef(0);
@@ -232,9 +266,10 @@ function Block({ item, target, onTap }: { item: BlockItem; target: V3; onTap?: (
     const m = ref.current;
     born.current += dt;
     tv.set(target[0], target[1], target[2]);
-    const k = 1 - Math.exp(-dt * (item.spawn ? 5 : 9));
+    const k = 1 - Math.exp((-dt * (item.spawn ? 5 : 9)) / slow);
     m.position.lerp(tv, k);
-    const s = m.scale.x + (1 - m.scale.x) * (1 - Math.exp(-dt * 10));
+    const goal = item.out ? 0.01 : 1;
+    const s = m.scale.x + (goal - m.scale.x) * (1 - Math.exp((-dt * (item.out ? 4 : 10)) / slow));
     m.scale.setScalar(s);
   });
   const onClick = (e: ThreeEvent<MouseEvent>) => {
@@ -272,10 +307,13 @@ export default function BlocksScene({
   blocks,
   onTapBlock,
   height = 260,
+  slow = 1,
 }: {
   blocks: BlockItem[];
   onTapBlock?: (b: BlockItem) => void;
   height?: number | string;
+  /** > 1 : animations plus lentes (leçons) */
+  slow?: number;
 }) {
   const { pos, center, radius } = useMemo(() => computeLayout(blocks), [blocks]);
   const az = useRef(0.42);
@@ -301,7 +339,7 @@ export default function BlocksScene({
         <directionalLight position={[-10, 6, -4]} intensity={0.35} />
         <Rig center={center} radius={radius} az={az} />
         {blocks.map((b) => (
-          <Block key={b.id} item={b} target={pos.get(b.id)!} onTap={onTapBlock} />
+          <Block key={b.id} item={b} target={b.to || pos.get(b.id)!} onTap={b.to ? undefined : onTapBlock} slow={slow} />
         ))}
         <ContactShadows position={[center.x, 0, center.z]} scale={radius * 4} opacity={0.35} blur={2.4} far={14} resolution={512} />
       </Canvas>

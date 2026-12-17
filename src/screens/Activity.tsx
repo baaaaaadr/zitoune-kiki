@@ -9,6 +9,7 @@ import { sfx } from '../lib/sfx';
 import { praise, oops, ui, gx, nb } from '../lib/i18n';
 import { ChoiceGrid, Numpad, SpeakButton, Confetti, Stars } from '../components/ui';
 import Turtle from '../components/Turtle';
+import { lessonsForSkill } from '../lessons';
 
 export interface ActivityProps {
   skillId?: string;
@@ -65,12 +66,23 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
 
   const st = useStore.getState;
 
+  // Nouvelle notion : on propose d'abord la leçon (une seule fois, tant qu'elle n'est pas faite)
+  const lessonOffer = useMemo(() => {
+    if (ephemeral || custom) return null;
+    const ss = st().skills[skill.id];
+    if (ss && ss.attempts > 0) return null;
+    return lessonsForSkill(skill.id).find((l) => !st().lessons[l.id]) || null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const [offer, setOffer] = useState(!!lessonOffer);
+
   useEffect(() => {
+    if (offer) return;
     if (q.autoSpeak || (profile.autoSpeak && !q.passage)) {
       const t = setTimeout(() => speak(q.speak ?? q.prompt, q.lang), 250);
       return () => clearTimeout(t);
     }
-  }, [q, profile.autoSpeak]);
+  }, [q, profile.autoSpeak, offer]);
   useEffect(() => () => stopSpeech(), []);
 
   const answer = (v: string) => {
@@ -208,6 +220,27 @@ export default function Activity({ skillId, custom, mission, ephemeral, onFinish
                 {idx + 1 >= total ? L.finish : L.next} {rtl ? '←' : '→'}
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {offer && lessonOffer && (
+        <div className="modal-bg">
+          <div className={`modal lesson-offer ${rtl ? 'ar' : ''}`} dir={rtl ? 'rtl' : 'ltr'}>
+            <Turtle who="zitoune" mood="happy" size={110} />
+            <p>
+              <b>{rtl ? 'دَرْسٌ جَدِيدٌ! 📖' : 'Nouvelle notion ! 📖'}</b>
+              <br />
+              {rtl ? gx(profile.gender, 'تَشْرَحُ لَكِ زِيتُون أَوَّلًا فِي دَقِيقَةٍ وَاحِدَةٍ.', 'تَشْرَحُ لَكَ زِيتُون أَوَّلًا فِي دَقِيقَةٍ وَاحِدَةٍ.') : 'Zitoune t’explique d’abord, en une minute.'}
+            </p>
+            <div className="col">
+              <button className="btn primary wide" onClick={() => nav.go({ name: 'lesson', id: lessonOffer.id })}>
+                {rtl ? 'أُشَاهِدُ الدَّرْسَ' : 'Voir la leçon'} {lessonOffer.icon}
+              </button>
+              <button className="btn ghost wide" onClick={() => setOffer(false)}>
+                {rtl ? 'أَعْرِفُ هَذَا ←' : 'Je connais déjà →'}
+              </button>
+            </div>
           </div>
         </div>
       )}

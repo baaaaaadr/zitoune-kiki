@@ -170,7 +170,7 @@ export default function Home() {
             <Tile icon="🔢" label="Maths" color="#4D96FF" onClick={() => nav.go({ name: 'subject', subject: 'math' })} />
             <Tile icon="📘" label="Français" color="#FF6B6B" onClick={() => nav.go({ name: 'subject', subject: 'fr' })} />
             <Tile icon="📗" label="العربية" color="#5DBB63" ar onClick={() => nav.go({ name: 'subject', subject: 'ar' })} />
-            <Tile icon="🧊" label="Labo 3D" color="#B388EB" onClick={() => nav.go({ name: 'lab' })} />
+            <Tile icon="📖" label="Leçons" color="#B388EB" onClick={() => nav.go({ name: 'lessons' })} />
             <Tile icon="🎨" label="Coloriage" color="#FF8FAB" onClick={() => nav.go({ name: 'atelier' })} />
             <Tile icon="🌷" label="Mon jardin" color="#FFC93C" onClick={() => nav.go({ name: 'garden' })} />
           </div>

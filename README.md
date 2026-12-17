@@ -19,6 +19,16 @@ Elle s'installe sur un téléphone Android comme une vraie application (PWA) et 
 
 **Arabe :** lecture fluide (lecture flash, écoute), lettres solaires et lunaires, vocabulaire, petite grammaire, textes vocalisés.
 
+## Comprendre avant de s'entraîner : les leçons
+
+L'**école des tortues** (tuile 📖 Leçons) contient 24 petites leçons animées, une par notion : Zitoune explique pas à pas, à voix haute, puis l'enfant fait elle-même le geste clé (toucher la centaine pour la casser en 10 dizaines, régler l'horloge, payer avec des pièces…) et termine par un petit défi de 3 questions.
+
+- **Maths (13 leçons, en français ou en arabe) :** unités, dizaines, centaines en 3D (on voit 10 unités se coller en dizaine, puis la centaine se casser en dizaines et en unités), valeur des chiffres, comparer, droite des nombres, addition avec retenue, soustraction avec emprunt, amis de 10, problèmes en barres, multiplication, partage, monnaie, heure, suites et énigmes.
+- **Français (7 leçons) :** comprendre une histoire, nature des mots, conjugaison, homophones, accords, ordre alphabétique et vocabulaire, orthographe.
+- **Arabe (4 leçons, avec une ligne d'aide en français) :** les harakat, lam solaire et lunaire, masculin et féminin, singulier, duel et pluriel.
+
+Les animations sont volontairement lentes, et le bouton 🔁 rejoue l'étape autant de fois que nécessaire. La première fois qu'elle ouvre un exercice nouveau, l'appli lui propose d'abord la leçon correspondante.
+
 ## Comment ça marche
 
 - **La difficulté s'adapte toute seule :** le niveau monte après 4 bonnes réponses sur 5 et baisse après 3 erreurs sur 4.

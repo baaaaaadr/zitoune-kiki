@@ -11,7 +11,9 @@ export type Route =
   | { name: 'color'; page: string }
   | { name: 'garden' }
   | { name: 'parent' }
-  | { name: 'missionDone' };
+  | { name: 'missionDone' }
+  | { name: 'lessons'; subject?: Subject }
+  | { name: 'lesson'; id: string };
 
 interface Nav {
   stack: Route[];

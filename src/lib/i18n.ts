@@ -14,7 +14,11 @@ export function fill(text: string, ctx: { name: string; gender: Gender; nameAr?:
 /** Typographie française : espace insécable avant ? ! : ; » et après «. */
 export function nb<T>(s: T): T {
   if (typeof s !== 'string') return s;
-  return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') as T;
+  return s
+    .replace(/ ([?!:;»])/g, '\u00a0$1')
+    .replace(/« /g, '«\u00a0')
+    .replace(/(\d) ([+−×÷=<>≠-]) (?=\d)/g, '$1\u00a0$2\u00a0')
+    .replace(/(\d) ([+−×÷=<>≠-]) (?=\d)/g, '$1\u00a0$2\u00a0') as T;
 }
 
 const UI = {

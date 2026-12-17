@@ -92,7 +92,10 @@ interface State {
   stories: GenStory[];
   photoMissions: PhotoMission[];
   history: HistoryItem[];
+  /** leçons terminées : id → date */
+  lessons: Record<string, number>;
 
+  finishLesson: (id: string) => boolean;
   setProfile: (p: Partial<Profile>) => void;
   ensureDaily: () => void;
   addSeconds: (s: number) => void;
@@ -174,7 +177,14 @@ export const useStore = create<State>()(
       stories: [],
       photoMissions: [],
       history: [],
+      lessons: {},
 
+      finishLesson: (id) => {
+        const first = !get().lessons[id];
+        set((s) => ({ lessons: { ...s.lessons, [id]: Date.now() } }));
+        if (first) get().addBerries(2);
+        return first;
+      },
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
       ensureDaily: () => {
         if (get().daily.date !== todayStr()) set({ daily: emptyDaily() });
@@ -261,7 +271,7 @@ export const useStore = create<State>()(
       updatePhotoMission: (id, p) => set((s) => ({ photoMissions: s.photoMissions.map((m) => (m.id === id ? { ...m, ...p } : m)) })),
       deletePhotoMission: (id) => set((s) => ({ photoMissions: s.photoMissions.filter((m) => m.id !== id) })),
       resetProgress: () =>
-        set({ skills: {}, berries: 0, totalBerries: 0, hearts: { zitoune: 0, kiki: 0 }, garden: [], history: [], daily: emptyDaily(), coloring: { unlocked: ['zitoune', 'papillon'], fills: {} } }),
+        set({ skills: {}, lessons: {}, berries: 0, totalBerries: 0, hearts: { zitoune: 0, kiki: 0 }, garden: [], history: [], daily: emptyDaily(), coloring: { unlocked: ['zitoune', 'papillon'], fills: {} } }),
     }),
     { name: 'zitoune-kiki-v1' },
   ),

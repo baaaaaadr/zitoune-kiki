@@ -13,10 +13,13 @@ import Parent from './screens/Parent';
 import MissionDone from './screens/MissionDone';
 import Onboarding from './screens/Onboarding';
 import Photo from './screens/Photo';
+import Lessons from './screens/Lessons';
+import LessonScreen from './screens/Lesson';
 import { SKILLS } from './skills';
 import { maxLevel } from './store';
+import { LESSONS } from './lessons';
 
-if (import.meta.env.DEV) Object.assign(window, { __store: useStore, __nav: useNav, __skills: SKILLS, __maxLevel: maxLevel });
+if (import.meta.env.DEV) Object.assign(window, { __store: useStore, __nav: useNav, __skills: SKILLS, __maxLevel: maxLevel, __lessons: LESSONS });
 
 export default function App() {
   const onboarded = useStore((s) => s.profile.onboarded);
@@ -60,6 +63,10 @@ export default function App() {
       return <Parent key={key} />;
     case 'missionDone':
       return <MissionDone key={key} />;
+    case 'lessons':
+      return <Lessons key={key} subject={route.subject} />;
+    case 'lesson':
+      return <LessonScreen key={key + route.id} id={route.id} />;
     default:
       return <Home key={key} />;
   }

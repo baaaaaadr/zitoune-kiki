@@ -116,11 +116,20 @@ export function TenFrame({ filled, revealedFill }: { filled: number; revealedFil
 }
 
 /* ---------- Clock ---------- */
-export function ClockFace({ h, m, size = 220 }: { h: number; m: number; size?: number }) {
+export function ClockFace({ h, m, size = 220, minutes }: { h: number; m: number; size?: number; minutes?: boolean }) {
   const ha = ((h % 12) + m / 60) * 30;
   const ma = m * 6;
   return (
-    <svg viewBox="0 0 220 220" width={size} height={size} className="clock">
+    <svg viewBox={minutes ? '-26 -26 272 272' : '0 0 220 220'} width={size} height={size} className="clock">
+      {minutes &&
+        Array.from({ length: 12 }, (_, i) => {
+          const a = ((i + 1) * 30 * Math.PI) / 180;
+          return (
+            <text key={i} x={110 + 122 * Math.sin(a)} y={110 - 122 * Math.cos(a) + 5} textAnchor="middle" className="clock-min">
+              {(i + 1) * 5}
+            </text>
+          );
+        })}
       <circle cx="110" cy="110" r="102" fill="#fff" stroke="#4D96FF" strokeWidth="10" />
       {Array.from({ length: 60 }, (_, i) => {
         const a = (i * 6 * Math.PI) / 180;
